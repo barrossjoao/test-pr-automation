@@ -1,0 +1,49 @@
+name: Auto PRs
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    branches:
+      - develop
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  create-prs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Extrair branch de origem
+        id: extract
+        run: echo "branch=${GITHUB_HEAD_REF}" >> $GITHUB_OUTPUT
+
+      - name: Criar PR para release
+        uses: repo-sync/pull-request@v2
+        with:
+          source_branch: ${{ steps.extract.outputs.branch }}
+          destination_branch: release
+          github_token: ${{ secrets.PERSONAL_TOKEN }}
+          pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> release"
+          pr_body: "PR automático gerado a partir do PR para develop."
+
+      - name: Criar PR para staging
+        uses: repo-sync/pull-request@v2
+        with:
+          source_branch: ${{ steps.extract.outputs.branch }}
+          destination_branch: staging
+          github_token: ${{ secrets.PERSONAL_TOKEN }}
+          pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> staging"
+          pr_body: "PR automático gerado a partir do PR para develop."
+
+      - name: Criar PR para master
+        uses: repo-sync/pull-request@v2
+        with:
+          source_branch: ${{ steps.extract.outputs.branch }}
+          destination_branch: master
+          github_token: ${{ secrets.PERSONAL_TOKEN }}
+          pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> master"
+          pr_body: "PR automático gerado a partir do PR para develop."
