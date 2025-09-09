@@ -6,13 +6,12 @@ on:
     branches:
       - develop
 
-permissions:
-  contents: write
-  pull-requests: write
-
 jobs:
   create-prs:
     runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
+
     steps:
       - name: Checkout repo
         uses: actions/checkout@v3
@@ -26,7 +25,6 @@ jobs:
         with:
           source_branch: ${{ steps.extract.outputs.branch }}
           destination_branch: release
-          github_token: ${{ secrets.PERSONAL_TOKEN }}
           pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> release"
           pr_body: "PR automático gerado a partir do PR para develop."
 
@@ -35,7 +33,6 @@ jobs:
         with:
           source_branch: ${{ steps.extract.outputs.branch }}
           destination_branch: staging
-          github_token: ${{ secrets.PERSONAL_TOKEN }}
           pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> staging"
           pr_body: "PR automático gerado a partir do PR para develop."
 
@@ -44,6 +41,5 @@ jobs:
         with:
           source_branch: ${{ steps.extract.outputs.branch }}
           destination_branch: master
-          github_token: ${{ secrets.PERSONAL_TOKEN }}
           pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> master"
           pr_body: "PR automático gerado a partir do PR para develop."
