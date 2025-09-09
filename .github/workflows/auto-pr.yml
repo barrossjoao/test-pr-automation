@@ -10,6 +10,9 @@ jobs:
   create-prs:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
       - name: Extrair branch de origem
         id: extract
         run: echo "branch=${GITHUB_HEAD_REF}" >> $GITHUB_OUTPUT
