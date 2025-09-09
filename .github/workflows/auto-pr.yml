@@ -7,7 +7,8 @@ on:
       - develop
 
 jobs:
-  create-prs:
+  feat-prs:
+    if: startsWith(github.head_ref, 'feat/')
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
@@ -26,7 +27,29 @@ jobs:
           source_branch: ${{ steps.extract.outputs.branch }}
           destination_branch: release
           pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> release"
-          pr_body: "PR automático gerado a partir do PR para develop."
+          pr_body: "PR automático gerado a partir de PR feat → develop."
+
+  fix-prs:
+    if: startsWith(github.head_ref, 'fix/')
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Extrair branch de origem
+        id: extract
+        run: echo "branch=${GITHUB_HEAD_REF}" >> $GITHUB_OUTPUT
+
+      - name: Criar PR para release
+        uses: repo-sync/pull-request@v2
+        with:
+          source_branch: ${{ steps.extract.outputs.branch }}
+          destination_branch: release
+          pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> release"
+          pr_body: "PR automático gerado a partir de PR fix → develop."
 
       - name: Criar PR para staging
         uses: repo-sync/pull-request@v2
@@ -34,7 +57,7 @@ jobs:
           source_branch: ${{ steps.extract.outputs.branch }}
           destination_branch: staging
           pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> staging"
-          pr_body: "PR automático gerado a partir do PR para develop."
+          pr_body: "PR automático gerado a partir de PR fix → develop."
 
       - name: Criar PR para master
         uses: repo-sync/pull-request@v2
@@ -42,4 +65,4 @@ jobs:
           source_branch: ${{ steps.extract.outputs.branch }}
           destination_branch: master
           pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> master"
-          pr_body: "PR automático gerado a partir do PR para develop."
+          pr_body: "PR automático gerado a partir de PR fix → develop."
