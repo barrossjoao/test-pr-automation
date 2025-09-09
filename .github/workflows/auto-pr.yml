@@ -1,0 +1,31 @@
+name: Auto PRs
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  create-prs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Create PRs to release and staging
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: develop
+          base: release
+          title: "Auto PR: Sync develop -> release"
+          body: "PR automático para manter release atualizado."
+
+      - name: Create PR to staging
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: develop
+          base: staging
+          title: "Auto PR: Sync develop -> staging"
+          body: "PR automático para manter staging atualizado."
