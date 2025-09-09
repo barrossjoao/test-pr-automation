@@ -21,24 +21,29 @@ jobs:
         id: extract
         run: echo "branch=${GITHUB_HEAD_REF}" >> $GITHUB_OUTPUT
 
-      - name: Instalar GitHub CLI
-        run: sudo apt-get install -y gh
-
-      - name: Autenticar no GitHub CLI
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | gh auth login --with-token
-
       - name: Criar PR para release
-        run: |
-          gh pr create \
-            --base release \
-            --head ${{ steps.extract.outputs.branch }} \
-            --title "Auto PR: ${{ steps.extract.outputs.branch }} -> release" \
-            --body "PR automático para manter release atualizado."
+        uses: repo-sync/pull-request@v2
+        with:
+          source_branch: ${{ steps.extract.outputs.branch }}
+          destination_branch: release
+          github_token: ${{ secrets.PERSONAL_TOKEN }}
+          pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> release"
+          pr_body: "PR automático gerado a partir do PR para develop."
 
       - name: Criar PR para staging
-        run: |
-          gh pr create \
-            --base staging \
-            --head ${{ steps.extract.outputs.branch }} \
-            --title "Auto PR: ${{ steps.extract.outputs.branch }} -> staging" \
-            --body "PR automático para manter staging atualizado."
+        uses: repo-sync/pull-request@v2
+        with:
+          source_branch: ${{ steps.extract.outputs.branch }}
+          destination_branch: staging
+          github_token: ${{ secrets.PERSONAL_TOKEN }}
+          pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> staging"
+          pr_body: "PR automático gerado a partir do PR para develop."
+
+      - name: Criar PR para master
+        uses: repo-sync/pull-request@v2
+        with:
+          source_branch: ${{ steps.extract.outputs.branch }}
+          destination_branch: master
+          github_token: ${{ secrets.PERSONAL_TOKEN }}
+          pr_title: "Auto PR: ${{ steps.extract.outputs.branch }} -> master"
+          pr_body: "PR automático gerado a partir do PR para develop."
