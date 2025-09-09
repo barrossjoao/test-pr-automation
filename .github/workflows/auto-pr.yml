@@ -2,6 +2,7 @@ name: Auto PRs
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize]
     branches:
       - develop
 
@@ -9,23 +10,24 @@ jobs:
   create-prs:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v3
+      - name: Extrair branch de origem
+        id: extract
+        run: echo "branch=${GITHUB_HEAD_REF}" >> $GITHUB_OUTPUT
 
-      - name: Create PRs to release and staging
+      - name: Criar PR para release
         uses: peter-evans/create-pull-request@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          branch: develop
+          branch: ${{ steps.extract.outputs.branch }}
           base: release
-          title: "Auto PR: Sync develop -> release"
-          body: "PR automático para manter release atualizado."
+          title: "Auto PR: ${{ steps.extract.outputs.branch }} -> release"
+          body: "PR automático para manter release atualizado a partir da branch ${{ steps.extract.outputs.branch }}."
 
-      - name: Create PR to staging
+      - name: Criar PR para staging
         uses: peter-evans/create-pull-request@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          branch: develop
+          branch: ${{ steps.extract.outputs.branch }}
           base: staging
-          title: "Auto PR: Sync develop -> staging"
-          body: "PR automático para manter staging atualizado."
+          title: "Auto PR: ${{ steps.extract.outputs.branch }} -> staging"
+          body: "PR automático para manter staging atualizado a partir da branch ${{ steps.extract.outputs.branch }}."
